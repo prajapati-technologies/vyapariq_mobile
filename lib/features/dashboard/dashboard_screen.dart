@@ -90,38 +90,75 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        FilledButton.icon(
-                          onPressed: () => Navigator.of(context).pushNamed('/attendance'),
-                          icon: const Icon(Icons.fingerprint),
-                          label: const Text('Attendance'),
-                        ),
-                        FilledButton.icon(
-                          onPressed: () => Navigator.of(context).pushNamed('/products'),
-                          icon: const Icon(Icons.inventory_2),
-                          label: const Text('Products'),
-                        ),
-                        FilledButton.icon(
-                          onPressed: () => Navigator.of(context).pushNamed('/customers'),
-                          icon: const Icon(Icons.people),
-                          label: const Text('Customers'),
-                        ),
-                        FilledButton.icon(
-                          onPressed: () => Navigator.of(context).pushNamed('/invoices'),
-                          icon: const Icon(Icons.receipt_long),
-                          label: const Text('Invoices'),
-                        ),
-                        FilledButton.icon(
-                          onPressed: () => Navigator.of(context).pushNamed('/notices'),
-                          icon: const Icon(Icons.campaign),
-                          label: const Text('Notices'),
-                        ),
-                      ],
-                    ),
+                    const SizedBox(height: 16),
+                    
+                    if (_data?['hr_stats'] != null) ...[
+                      const Text('HR Overview', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _statCard(
+                              context,
+                              'Employees',
+                              _data!['hr_stats']['total_employees']?.toString() ?? '0',
+                              Icons.groups_rounded,
+                              Colors.blue,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _statCard(
+                              context,
+                              'Leave Req.',
+                              _data!['hr_stats']['pending_leaves']?.toString() ?? '0',
+                              Icons.calendar_month_rounded,
+                              Colors.orange,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+
+                    const Text('Recent Invoices', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 8),
+                    if (_data?['recent_invoices'] != null && (_data!['recent_invoices'] as List).isNotEmpty)
+                      ...(_data!['recent_invoices'] as List).map((inv) {
+                        return Card(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          child: ListTile(
+                            leading: CircleAvatar(
+                              backgroundColor: Colors.indigo.shade50,
+                              child: const Icon(Icons.receipt_long, color: Colors.indigo, size: 20),
+                            ),
+                            title: Text(inv['invoice_no']?.toString() ?? 'INV#', style: const TextStyle(fontWeight: FontWeight.bold)),
+                            subtitle: Text(inv['customer']?['name']?.toString() ?? 'Walk-in Customer'),
+                            trailing: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text('₹${inv['total_amount']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                                Text(
+                                  inv['payment_status']?.toString() ?? '-',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: (inv['payment_status'] == 'PAID') ? Colors.green : Colors.red,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }),
+                    if (_data?['recent_invoices'] == null || (_data!['recent_invoices'] as List).isEmpty)
+                       const Center(child: Padding(
+                         padding: EdgeInsets.all(16),
+                         child: Text('No recent invoices', style: TextStyle(color: Colors.grey)),
+                       )),
+
+                    const SizedBox(height: 24),
                   ],
                 ),
               ),
@@ -129,13 +166,34 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  Widget _statCard(BuildContext context, String title, String value, IconData icon, Color color) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: color, size: 28),
+          const SizedBox(height: 12),
+          Text(value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.black87)),
+          Text(title, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.grey.shade600)),
+        ],
+      ),
+    );
+  }
+
   Widget _kv(String k, Object? v) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: 8),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(child: Text(k)),
-          Text(v?.toString() ?? '-', style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text(k, style: TextStyle(color: Colors.grey.shade600, fontSize: 13, fontWeight: FontWeight.w500)),
+          Text(v?.toString() ?? '-', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
         ],
       ),
     );

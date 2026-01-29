@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'features/attendance/attendance_screen.dart';
 import 'features/auth/login_screen.dart';
 import 'features/customers/customers_screen.dart';
 import 'features/dashboard/dashboard_screen.dart';
+import 'features/home/main_layout.dart';
 import 'features/invoices/invoices_screen.dart';
 import 'features/notices/notices_screen.dart';
 import 'features/products/products_screen.dart';
@@ -38,13 +40,49 @@ class EkBillApp extends StatelessWidget {
         builder: (context, a, child) {
           return MaterialApp(
             title: 'EkBill',
+            debugShowCheckedModeBanner: false,
             theme: ThemeData(
-              colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: const Color(0xFF4F46E5), // Indigo 600
+                primary: const Color(0xFF4F46E5),
+                surface: const Color(0xFFF8FAFC), // Slate 50
+                surfaceContainer: Colors.white,
+              ),
+              scaffoldBackgroundColor: const Color(0xFFF8FAFC), // Slate 50
               useMaterial3: true,
+              fontFamily: GoogleFonts.outfit().fontFamily,
+              appBarTheme: const AppBarTheme(
+                backgroundColor: Colors.white,
+                surfaceTintColor: Colors.transparent,
+                elevation: 0,
+                iconTheme: IconThemeData(color: Color(0xFF0F172A)), // Slate 900
+                titleTextStyle: TextStyle(
+                  color: Color(0xFF0F172A),
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              // cardTheme removed to avoid version mismatch
+              inputDecorationTheme: InputDecorationTheme(
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Color(0xFFCBD5E1)), // Slate 300
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)), // Slate 200
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Color(0xFF4F46E5), width: 2),
+                ),
+              ),
             ),
             routes: {
               '/': (_) => a.isAuthenticated
-                  ? const DashboardScreen()
+                  ? const MainLayout()
                   : const LoginScreen(),
               '/attendance': (_) => const AttendanceScreen(),
               '/products': (_) => const ProductsScreen(),
